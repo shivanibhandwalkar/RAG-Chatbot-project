@@ -1,0 +1,85 @@
+cd C:\Users\shiva\Documents\rag-docqa
+Get-NetTCPConnection -LocalPort 8000 -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }
+Test-Path .venv\Scripts\python.exe
+ollama list
+.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+cd C:\Users\shiva\Documents\rag-docqa
+.venv\Scripts\python.exe -c "import json, pathlib, numpy as np; recs = json.loads(pathlib.Path('data/chroma/metadata.json').read_text(encoding='utf-8')); shape = np.load(pathlib.Path('data/chroma/vectors.npz'))['embeddings'].shape; print({'chunks': len(recs), 'vector_shape': shape, 'sources': sorted({r.get('source') for r in recs})})"
+.venv\Scripts\python.exe -c "import requests; r = requests.post('http://127.0.0.1:8000/ask', json={'question': 'Summarize the key topics, procedures, and code details covered in the indexed documents.', 'doc_id': None}); print('SUMMARY:', r.status_code, r.json())"
+.venv\Scripts\python.exe -c "import requests; r = requests.post('http://127.0.0.1:8000/ask', json={'question': 'How do I configure split-tunneling DNS overrides on the macOS VPN client for internal staging domains?', 'doc_id': None}); print('NEAR-MISS:', r.status_code, r.json())"
+cd C:\Users\shiva\Documents\rag-docqa
+.venv\Scripts\python.exe -m eval.run_eval
+.venv\Scripts\python.exe -m pytest -v
+.venv\Scripts\python.exe -c "import json, pathlib; data = {'project': 'rag-docqa', 'stack': {'api': 'FastAPI + Uvicorn', 'vector_store': 'NumPy (vectors.npz + metadata.json)', 'embedding_model': 'sentence-transformers/all-MiniLM-L6-v2', 'llm_model': 'llama3.2:1b'}, 'config': {'chunk_size': 800, 'chunk_overlap': 150, 'top_k': 4, 'min_score': 0.25}, 'corpus': {'indexed_files': 3, 'unique_doc_ids': 3, 'total_chunks': 121, 'vector_shape': [121, 384], 'sources': ['0e21835a42a6df2405496f62647058ff855743c1.pdf', 'pps 8.txt', 'rag_sample_qas_from_kis.csv']}, 'evaluation': {'golden_set_total_items': 8, 'answerable_items': 6, 'unanswerable_items': 2, 'baseline': {'golden_items_evaluated': 3, 'answerable_evaluated': 2, 'unanswerable_evaluated': 1, 'hit_rate_at_k': 0.0, 'mrr_at_k': 0.0, 'abstention_accuracy': 1.0, 'avg_retrieval_ms': 14.1}, 'post_golden_alignment': {'hit_rate_at_k': None, 'mrr_at_k': None, 'abstention_accuracy': None, 'avg_retrieval_ms': None}, 'tuned': {'hit_rate_at_k': None, 'mrr_at_k': None, 'abstention_accuracy': None, 'avg_retrieval_ms': None}}, 'tests': {'runner': 'python -m pytest -v', 'passed': None, 'total': None}}; p = pathlib.Path('eval/metrics_summary.json'); p.parent.mkdir(parents=True, exist_ok=True); p.write_text(json.dumps(data, indent=2) + '\n', encoding='utf-8'); print('Saved', p)"
+cd C:\Users\shiva\Documents\rag-docqa
+.venv\Scripts\python.exe -c "from pathlib import Path; Path('README.md').write_text('# rag-docqa\n\nLocal RAG Document Intelligence & QA API using FastAPI, SentenceTransformers (all-MiniLM-L6-v2), NumPy (vectors.npz + metadata.json), and Ollama (llama3.2:1b).\n\n## Run\n- Start API: .venv\\Scripts\\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000\n- Eval: .venv\\Scripts\\python.exe -m eval.run_eval\n- Tests: .venv\\Scripts\\python.exe -m pytest -v\n', encoding='utf-8'); print('README.md ready')"
+.venv\Scripts\python.exe -m streamlit run ui.py
+
+
+
+
+
+
+
+ChromaDB hit environment friction locally, so I built a NumPy-backed cosine-similarity store with SHA-256 deduplication and metadata filtering to keep the pipeline moving, while keeping the interface swappable for ChromaDB, pgvector, or Qdrant" shows real problem-solving rather than just copy-pasting setup steps.
+
+1. Vector Store, Deduplication & Storage Engineering
+Why did you move from ChromaDB to a NumPy store (vectors.npz + metadata.json), and what did you keep compatible?
+
+How to answer: Explain that ChromaDB hit local environment/native dependency friction during setup, so you built a clean NumPy cosine-similarity store with SHA-256 deduplication (file_hash) and doc_id filtering to keep development moving—while keeping add_document and search modular so you could swap in ChromaDB, pgvector, or Qdrant later.
+
+How does your SHA-256 deduplication work when someone uploads the same file twice or renames it?
+
+How to answer: Hashing the file bytes (file_hash) gives a deterministic doc_id regardless of filename changes; if chunks for that doc_id already exist, add_document returns chunks_added: 0 instead of duplicating embeddings.
+
+What happens if a user uploads a file that already exists in the index, and how would you support re-indexing after changing chunking settings?
+
+How to answer: Currently duplicate uploads are skipped (chunks_added: 0), and adding a DELETE /documents/{doc_id} route (removing rows from vectors.npz, entries from metadata.json, and stored upload files) plus a re-index trigger would handle updates cleanly.
+
+2. Chunking, Ingestion & Edge Cases
+Your current chunker uses CHUNK_SIZE = 800 and CHUNK_OVERLAP = 150 on normalized text. When does that break down?
+
+How to answer: Raw character windows can split mid-sentence, cut across CSV/table rows or code blocks, or lose section headings—moving to sentence/paragraph or structure-aware splitting with overlap helps preserve context boundaries.
+
+How do you handle PDFs that contain scanned images, tables, or mixed formats (.pdf, .txt, .md, .csv, .ipynb)?
+
+How to answer: Text-based extractors like pypdf return empty text on scanned/image-only PDFs, which should surface a clear error rather than silently indexing blanks, with OCR (e.g., Tesseract or a vision model) and layout/row-aware parsers as next-step upgrades.
+
+How do you prevent oversized or disguised uploads from hurting the server?
+
+How to answer: Validate allowed extensions, enforce MAX_UPLOAD_MB, save under a generated ID rather than trusting raw user filenames, and harden further by streaming chunks with early size aborts and checking magic bytes (such as %PDF-).
+
+3. Retrieval, Thresholding & Abstention
+How do you tune MIN_SCORE and TOP_K, and why do near-miss questions matter more than totally unrelated ones?
+
+How to answer: Completely off-topic questions naturally score low, whereas near-miss questions share vocabulary with your indexed documents (such as VPNs, PINs, or C structs) without having the requested detail—testing MIN_SCORE on near-misses on a tuning split while checking a held-out split prevents false answers without over-rejecting valid queries.
+
+What if a user asks a very specific question containing an exact code identifier, error string, or proper noun that semantic embeddings miss?
+
+How to answer: Dense vector similarity (all-MiniLM-L6-v2) captures semantic meaning well but can miss exact tokens/IDs; pairing vector search with lexical matching (BM25 / hybrid search) and optional reranking improves exact-term recall.
+
+How does scoping queries by doc_id work, and how would you extend it for multi-user enterprise access?
+
+How to answer: Filtering candidate chunks by doc_id restricts search to one uploaded document instead of the whole index; for multi-user enterprise deployments, you would add authentication and enforce mandatory user_id / tenant metadata filtering on every query.
+
+4. Grounding, Prompt Injection & UI/API Behavior
+How do you stop a malicious line inside an uploaded document (like "Ignore previous instructions...") from controlling the LLM?
+
+How to answer: System instructions explicitly treat retrieved context as untrusted data rather than commands, use deterministic generation (temperature = 0), abstain when context doesn't support an answer, and can be verified with a prompt-injection test case.
+
+How do you tell whether a bad answer came from bad retrieval or bad generation?
+
+How to answer: Inspect the retrieved chunks and similarity scores first—if the right passage isn't in the top-K results, fix chunking/embeddings/retrieval before tweaking the prompt.
+
+Why keep raw JSON and chunk previews inside an expander (st.expander("Inspect retrieved chunks")) in ui.py?
+
+How to answer: Normal users and demos need clean answers, source pills, and clear abstention notices, while developers can expand the chunk/metadata inspector on demand when debugging scores or grounding.
+
+5. Evaluation, Metrics & Fresher / Enterprise Trade-Offs
+Why split eval/golden.json into a tuning set (~70%) and a held-out set (~30%)?
+
+How to answer: Tuning MIN_SCORE, TOP_K, CHUNK_SIZE, or CHUNK_OVERLAP directly on every test item inflates scores; evaluating on a held-out split gives an honest measure of generalization.
+
+If you had two more weeks on this project before joining an MNC team, what would you prioritize first?
+
+How to answer: Pick two concrete improvements—such as sentence/structure-aware chunking + DELETE /documents/{doc_id} (or streaming/magic-byte upload validation + a larger held-out golden set)—and explain how you would measure the impact before and after.

@@ -1,0 +1,60 @@
+{
+  "project": "rag-docqa",
+  "stack": {
+    "api": "FastAPI + Uvicorn",
+    "vector_store": "NumPy (vectors.npz + metadata.json)",
+    "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+    "llm_model": "llama3.2:1b"
+  },
+  "config": {
+    "chunk_size": 800,
+    "chunk_overlap": 150,
+    "top_k": 4,
+    "min_score": 0.25
+  },
+  "corpus": {
+    "indexed_files": 3,
+    "unique_doc_ids": 3,
+    "total_chunks": 121,
+    "vector_shape": [
+      121,
+      384
+    ],
+    "sources": [
+      "0e21835a42a6df2405496f62647058ff855743c1.pdf",
+      "pps 8.txt",
+      "rag_sample_qas_from_kis.csv"
+    ]
+  },
+  "evaluation": {
+    "golden_set_total_items": 8,
+    "answerable_items": 6,
+    "unanswerable_items": 2,
+    "baseline": {
+      "golden_items_evaluated": 3,
+      "answerable_evaluated": 2,
+      "unanswerable_evaluated": 1,
+      "hit_rate_at_k": 0.0,
+      "mrr_at_k": 0.0,
+      "abstention_accuracy": 1.0,
+      "avg_retrieval_ms": 14.1
+    },
+    "post_golden_alignment": {
+      "hit_rate_at_k": null,
+      "mrr_at_k": null,
+      "abstention_accuracy": null,
+      "avg_retrieval_ms": null
+    },
+    "tuned": {
+      "hit_rate_at_k": null,
+      "mrr_at_k": null,
+      "abstention_accuracy": null,
+      "avg_retrieval_ms": null
+    }
+  },
+  "tests": {
+    "runner": "python -m pytest -v",
+    "passed": null,
+    "total": null
+  }
+}

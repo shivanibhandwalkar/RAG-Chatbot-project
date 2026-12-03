@@ -1,0 +1,74 @@
+[
+  {
+    "id": "q01",
+    "question": "How do I set up my company email on my mobile device?",
+    "doc_id": null,
+    "answerable": true,
+    "expected_source": "rag_sample_qas_from_kis.csv",
+    "expected_page": 1,
+    "expected_keywords": ["MDM", "Exchange", "SSL/TLS", "email"]
+  },
+  {
+    "id": "q02",
+    "question": "I forgot my PIN, how can I reset it?",
+    "doc_id": null,
+    "answerable": true,
+    "expected_source": "rag_sample_qas_from_kis.csv",
+    "expected_page": 1,
+    "expected_keywords": ["PIN Reset", "8 characters", "security question"]
+  },
+  {
+    "id": "q03",
+    "question": "How do I set up VPN access on my laptop so I can work from home and access company resources?",
+    "doc_id": null,
+    "answerable": true,
+    "expected_source": "rag_sample_qas_from_kis.csv",
+    "expected_page": 1,
+    "expected_keywords": ["vpn.company.com", "2FA", "VPN client"]
+  },
+  {
+    "id": "q04",
+    "question": "How do I back up my important work files to prevent data loss?",
+    "doc_id": null,
+    "answerable": true,
+    "expected_source": "rag_sample_qas_from_kis.csv",
+    "expected_page": 1,
+    "expected_keywords": ["backup", "files", "data loss"]
+  },
+  {
+    "id": "q05",
+    "question": "What steps can I take to fix my printer when it's jammed and won't print?",
+    "doc_id": null,
+    "answerable": true,
+    "expected_source": "rag_sample_qas_from_kis.csv",
+    "expected_page": 1,
+    "expected_keywords": ["printer", "jammed", "turn off"]
+  },
+  {
+    "id": "q06",
+    "question": "What structs and functions are defined in the C library management program?",
+    "doc_id": null,
+    "answerable": true,
+    "expected_source": "pps 8.txt",
+    "expected_page": 1,
+    "expected_keywords": ["Book", "addBook", "displayBooks"]
+  },
+  {
+    "id": "q07",
+    "question": "What is the company's fiscal year 2029 dividend payout policy?",
+    "doc_id": null,
+    "answerable": false,
+    "expected_source": null,
+    "expected_page": null,
+    "expected_keywords": []
+  },
+  {
+    "id": "q08",
+    "question": "How do I configure multi-region Kubernetes autoscaling for our production database cluster?",
+    "doc_id": null,
+    "answerable": false,
+    "expected_source": null,
+    "expected_page": null,
+    "expected_keywords": []
+  }
+]
