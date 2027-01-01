@@ -1,4 +1,5 @@
 # rag-docqa
+# Document Intelligence and Question Answering using RAG and LLMs
 
 Local RAG Document Intelligence & QA API using FastAPI, SentenceTransformers (all-MiniLM-L6-v2), NumPy (vectors.npz + metadata.json), and Ollama (llama3.2:1b).
 
